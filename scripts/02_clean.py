@@ -10,14 +10,11 @@ Steps:
 5. Save the result to data/latam_finanzas_clean.csv.
 """
 
-import os
 import unicodedata
 
 import pandas as pd
 
-_RAW = "data/latam_finanzas_2025.csv"
-_CLEAN = "data/latam_finanzas_clean.csv"
-INPUT_PATH = _RAW if os.path.exists(_RAW) else _CLEAN
+INPUT_PATH = "data/latam_finanzas_2025_clean.csv"
 OUTPUT_PATH = "data/latam_finanzas_clean.csv"
 
 # Known abbreviations/synonyms that don't collapse via simple

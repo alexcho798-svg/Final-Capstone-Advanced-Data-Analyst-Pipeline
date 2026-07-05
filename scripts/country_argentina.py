@@ -1,8 +1,14 @@
-"""Generate a financial profile for Argentina from data/latam_finanzas_clean.csv."""
+"""
+Country profile script: Argentina
+
+Reads the LatAm financial wellness dataset, filters rows where pais == "Argentina",
+and computes summary statistics covering sample size, income, housing burden,
+spending breakdown, savings, and AI tool usage.
+"""
 
 import pandas as pd
 
-CSV_PATH = "data/latam_finanzas_clean.csv"
+CSV_PATH = r"C:\Users\moni0\OneDrive\Documentos\Midterm II - Claude Code & Agents\data\latam_finanzas_clean.csv"
 COUNTRY = "Argentina"
 
 GASTO_COLUMNS = [
@@ -17,57 +23,70 @@ GASTO_COLUMNS = [
 
 def main():
     df = pd.read_csv(CSV_PATH)
-    sub = df[df["pais"] == COUNTRY]
+    country_df = df[df["pais"] == COUNTRY].copy()
 
-    n = len(sub)
-    age_min, age_max = sub["edad"].min(), sub["edad"].max()
+    # 1. Sample size and age range
+    n = len(country_df)
+    age_min = country_df["edad"].min()
+    age_max = country_df["edad"].max()
 
-    income = sub["ingreso_mensual_usd"]
-    housing_pct = (sub["gasto_vivienda_usd"] / sub["ingreso_mensual_usd"] * 100).mean()
+    # 2. Income stats (USD)
+    income = country_df["ingreso_mensual_usd"]
+    income_median = income.median()
+    income_mean = income.mean()
+    income_min = income.min()
+    income_max = income.max()
+    income_std = income.std()
 
-    spend_pct = {
-        col: (sub[col] / sub["ingreso_mensual_usd"] * 100).mean() for col in GASTO_COLUMNS
-    }
+    # 3. Housing burden: avg of (gasto_vivienda_usd / ingreso_mensual_usd) as %
+    housing_burden_pct = (
+        country_df["gasto_vivienda_usd"] / country_df["ingreso_mensual_usd"]
+    ) * 100
+    housing_burden_avg = housing_burden_pct.mean()
 
-    avg_savings = sub["ahorro_mensual_usd"].mean()
-    pct_negative_savings = sub["ahorro_negativo"].mean() * 100
+    # 4. Spending breakdown: avg % of income per gasto_* column (per-row ratio, then averaged)
+    spending_breakdown = {}
+    for col in GASTO_COLUMNS:
+        pct_series = (country_df[col] / country_df["ingreso_mensual_usd"]) * 100
+        spending_breakdown[col] = pct_series.mean()
 
-    avg_ai_hours = sub["horas_herramientas_ia_semana"].mean()
-    avg_satisfaction = sub["satisfaccion_financiera"].mean()
+    # 5. Savings
+    avg_savings = country_df["ahorro_mensual_usd"].mean()
+    pct_negative_savings = country_df["ahorro_negativo"].mean() * 100
 
-    lines = []
-    lines.append(f"## Pais: {COUNTRY}\n")
+    # 6. AI tools
+    avg_ai_hours = country_df["horas_herramientas_ia_semana"].mean()
+    avg_satisfaction = country_df["satisfaccion_financiera"].mean()
 
-    lines.append("### 1. Tamano de muestra y edad")
-    lines.append(f"- Encuestados: {n}")
-    lines.append(f"- Rango de edad: {age_min} - {age_max} anos\n")
+    # ---- Print results ----
+    print(f"=== Country Profile: {COUNTRY} ===\n")
 
-    lines.append("### 2. Ingreso (USD)")
-    lines.append(f"- Mediana: {income.median():,.2f}")
-    lines.append(f"- Media: {income.mean():,.2f}")
-    lines.append(f"- Min: {income.min():,.2f}")
-    lines.append(f"- Max: {income.max():,.2f}")
-    lines.append(f"- Desviacion estandar: {income.std():,.2f}\n")
+    print("1. Sample size and age range")
+    print(f"   n = {n}")
+    print(f"   age range = {age_min}-{age_max}\n")
 
-    lines.append("### 3. Carga de vivienda")
-    lines.append(f"- gasto_vivienda_usd promedio como % del ingreso: {housing_pct:.1f}%\n")
+    print("2. Income (USD)")
+    print(f"   median = {income_median:.2f}")
+    print(f"   mean   = {income_mean:.2f}")
+    print(f"   min    = {income_min:.2f}")
+    print(f"   max    = {income_max:.2f}")
+    print(f"   std    = {income_std:.2f}\n")
 
-    lines.append("### 4. Desglose de gasto (% promedio del ingreso)")
-    for col, pct in spend_pct.items():
-        label = col.replace("gasto_", "").replace("_usd", "")
-        lines.append(f"- {label}: {pct:.1f}%")
-    lines.append("")
+    print("3. Housing burden")
+    print(f"   avg gasto_vivienda_usd as % of ingreso_mensual_usd = {housing_burden_avg:.2f}%\n")
 
-    lines.append("### 5. Ahorro")
-    lines.append(f"- ahorro_mensual_usd promedio: {avg_savings:,.2f}")
-    lines.append(f"- % con ahorro negativo: {pct_negative_savings:.1f}%\n")
+    print("4. Spending breakdown (avg % of income)")
+    for col, pct in spending_breakdown.items():
+        print(f"   {col} = {pct:.2f}%")
+    print()
 
-    lines.append("### 6. Uso de IA y satisfaccion")
-    lines.append(f"- Horas promedio de herramientas de IA por semana: {avg_ai_hours:.1f}")
-    lines.append(f"- Satisfaccion financiera promedio (1-5): {avg_satisfaction:.2f}")
+    print("5. Savings")
+    print(f"   avg ahorro_mensual_usd = {avg_savings:.2f}")
+    print(f"   % respondents with negative savings = {pct_negative_savings:.2f}%\n")
 
-    output = "\n".join(lines)
-    print(output)
+    print("6. AI tools")
+    print(f"   avg horas_herramientas_ia_semana = {avg_ai_hours:.2f}")
+    print(f"   avg satisfaccion_financiera = {avg_satisfaction:.2f}")
 
 
 if __name__ == "__main__":

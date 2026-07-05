@@ -1,11 +1,8 @@
 """Initial exploration of data/latam_finanzas_2025.csv."""
 
-import os
 import pandas as pd
 
-_RAW = "data/latam_finanzas_2025.csv"
-_CLEAN = "data/latam_finanzas_clean.csv"
-CSV_PATH = _RAW if os.path.exists(_RAW) else _CLEAN
+CSV_PATH = "data/latam_finanzas_2025.csv"
 
 CATEGORICAL_COLUMNS = [
     "pais",

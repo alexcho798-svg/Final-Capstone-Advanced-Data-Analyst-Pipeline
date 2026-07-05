@@ -1,10 +1,10 @@
-
-77"""Generate a financial profile for Mexico from data/latam_finanzas_clean.csv."""
+"""Generate a financial profile for Mexico from data/latam_finanzas_clean.csv."""
 
 import pandas as pd
 
 CSV_PATH = "data/latam_finanzas_clean.csv"
 COUNTRY = "Mexico"
+COUNTRY_LABEL = "México"
 
 GASTO_COLUMNS = [
     "gasto_vivienda_usd",
@@ -37,18 +37,18 @@ def main():
     avg_satisfaction = sub["satisfaccion_financiera"].mean()
 
     lines = []
-    lines.append(f"## Pais: {COUNTRY}\n")
+    lines.append(f"## País: {COUNTRY_LABEL}\n")
 
-    lines.append("### 1. Tamano de muestra y edad")
+    lines.append("### 1. Tamaño de muestra y edad")
     lines.append(f"- Encuestados: {n}")
-    lines.append(f"- Rango de edad: {age_min} - {age_max} anos\n")
+    lines.append(f"- Rango de edad: {age_min} - {age_max} años\n")
 
     lines.append("### 2. Ingreso (USD)")
     lines.append(f"- Mediana: {income.median():,.2f}")
     lines.append(f"- Media: {income.mean():,.2f}")
     lines.append(f"- Min: {income.min():,.2f}")
     lines.append(f"- Max: {income.max():,.2f}")
-    lines.append(f"- Desviacion estandar: {income.std():,.2f}\n")
+    lines.append(f"- Desviación estándar: {income.std():,.2f}\n")
 
     lines.append("### 3. Carga de vivienda")
     lines.append(f"- gasto_vivienda_usd promedio como % del ingreso: {housing_pct:.1f}%\n")
@@ -63,9 +63,9 @@ def main():
     lines.append(f"- ahorro_mensual_usd promedio: {avg_savings:,.2f}")
     lines.append(f"- % con ahorro negativo: {pct_negative_savings:.1f}%\n")
 
-    lines.append("### 6. Uso de IA y satisfaccion")
+    lines.append("### 6. Uso de IA y satisfacción")
     lines.append(f"- Horas promedio de herramientas de IA por semana: {avg_ai_hours:.1f}")
-    lines.append(f"- Satisfaccion financiera promedio (1-5): {avg_satisfaction:.2f}")
+    lines.append(f"- Satisfacción financiera promedio (1-5): {avg_satisfaction:.2f}")
 
     output = "\n".join(lines)
     print(output)

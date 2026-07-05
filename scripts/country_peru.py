@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-CSV_PATH = "data/latam_finanzas_clean.csv"
+CSV_PATH = r"C:\Users\moni0\OneDrive\Documentos\Midterm II - Claude Code & Agents\data\latam_finanzas_clean.csv"
 COUNTRY = "Peru"
 
 GASTO_COLUMNS = [
