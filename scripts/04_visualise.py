@@ -43,21 +43,25 @@ def country_color_map(countries):
 
 
 def chart_income_by_country(df, colors):
-    median_income = df.groupby("pais")["ingreso_mensual_usd"].median().sort_values()
-    order = median_income.index.tolist()
+    order = (
+        df.groupby("pais")["ingreso_mensual_usd"].median().sort_values(ascending=True).index.tolist()
+    )
+    data = [df.loc[df["pais"] == c, "ingreso_mensual_usd"].values for c in order]
 
     fig, ax = plt.subplots(figsize=(9, 6))
-    bar_colors = [colors[c] for c in order]
-    ax.barh(order, median_income.values, color=bar_colors)
+    bp = ax.boxplot(
+        data, orientation="horizontal", tick_labels=order, patch_artist=True,
+        medianprops=dict(color="black", linewidth=1.5),
+        flierprops=dict(marker="o", markersize=4, markerfacecolor="gray", alpha=0.6),
+    )
+    for patch, country in zip(bp["boxes"], order):
+        patch.set_facecolor(colors[country])
+        patch.set_alpha(0.8)
 
-    for i, v in enumerate(median_income.values):
-        ax.text(v + 20, i, f"${v:,.0f}", va="center", fontsize=11, fontweight="bold")
-
-    ax.set_title("Median Monthly Income by Country", fontsize=16, fontweight="bold")
-    ax.set_xlabel("Median Monthly Income (USD)")
+    ax.set_title("Income Distribution by Country", fontsize=16, fontweight="bold")
+    ax.set_xlabel("Monthly Income (USD)")
     ax.set_ylabel("")
     ax.grid(axis="x", linestyle="--", alpha=0.4)
-    ax.set_xlim(0, median_income.values.max() * 1.15)
 
     add_source_note(fig)
     save(fig, "01_income_by_country.png")

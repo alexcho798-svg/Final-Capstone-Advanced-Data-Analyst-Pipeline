@@ -1,8 +1,8 @@
 """Deeper analyses on data/latam_finanzas_clean.csv.
 
 Analyses 1 and 6 confirm/reformat numbers already computed per-country in
-country-profiles.md; they are recomputed here directly from the CSV as a
-cross-check, grouped in one pass instead of six separate per-country scripts.
+scripts/country_profiles.md; they are recomputed here directly from the CSV
+as a cross-check.
 """
 
 import pandas as pd
@@ -64,32 +64,6 @@ def age_vs_savings(df):
     )
     print_table(result, "2. AGE VS. SAVINGS")
     return result
-
-
-def income_by_industry(df):
-    by_industry = (
-        df.groupby("industria")["ingreso_mensual_usd"]
-        .mean()
-        .round(2)
-        .sort_values(ascending=False)
-        .reset_index()
-        .rename(columns={"industria": "industry", "ingreso_mensual_usd": "avg_income"})
-    )
-    print_table(by_industry, "2b. AVERAGE INCOME BY INDUSTRY (overall, high to low)")
-
-    pivot = df.pivot_table(
-        index="pais", columns="industria", values="ingreso_mensual_usd", aggfunc="mean"
-    )
-    top_industry = pivot.idxmax(axis=1)
-    top_income = pivot.max(axis=1).round(2)
-    top_by_country = (
-        pd.DataFrame({"country": top_industry.index, "top_industry": top_industry.values,
-                       "avg_income_usd": top_income.values})
-        .sort_values("avg_income_usd", ascending=False)
-        .reset_index(drop=True)
-    )
-    print_table(top_by_country, "2c. HIGHEST-PAYING INDUSTRY PER COUNTRY")
-    return by_industry, top_by_country
 
 
 def spending_breakdown(df):
@@ -177,7 +151,6 @@ def main():
 
     income_by_country(df)
     age_vs_savings(df)
-    income_by_industry(df)
     spending_breakdown(df)
     credit_card_comparison(df)
     ai_usage_vs_satisfaction(df)
